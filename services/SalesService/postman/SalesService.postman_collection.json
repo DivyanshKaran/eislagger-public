@@ -1,0 +1,89 @@
+{
+  "info": {
+    "_postman_id": "c0ffee12-3456-789a-bcde-0123456789ab",
+    "name": "EisLagger - Sales Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Comprehensive Postman collection for Sales Service: shops, POS, orders, reviews."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3004" },
+    { "key": "authToken", "value": "" }
+  ],
+  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{authToken}}", "type": "string" } ] },
+  "event": [
+    { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+      "if (pm.variables.get('authToken')) {",
+      "  pm.request.headers.add({ key: 'Authorization', value: 'Bearer ' + pm.variables.get('authToken') });",
+      "}"
+    ] } }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Service health and info.",
+      "item": [
+        { "name": "GET /", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] } } },
+        { "name": "GET /api/v1/sales/health", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/health", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","health"] } } }
+      ]
+    },
+    {
+      "name": "Shops (Public)",
+      "description": "Public shop endpoints.",
+      "item": [
+        { "name": "GET /api/v1/sales/shops", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops"] } } },
+        { "name": "GET /api/v1/sales/shops/{{shopId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}"] } } },
+        { "name": "GET /api/v1/sales/shops/{{shopId}}/menu", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/menu", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","menu"] } } },
+        { "name": "GET /api/v1/sales/shops/{{shopId}}/reviews", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/reviews", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","reviews"] } } },
+        { "name": "GET /api/v1/sales/shops/{{shopId}}/analytics", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/analytics", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","analytics"] } } }
+      ]
+    },
+    {
+      "name": "Executive",
+      "description": "Executive-only shop management.",
+      "item": [
+        { "name": "POST /api/v1/sales/shops", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.shopId)) { pm.environment.set('shopId', d.id || d.shopId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{shopName}}\",\n  \"location\": \"{{shopLocation}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/shops", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops"] } } },
+        { "name": "PUT /api/v1/sales/shops/{{shopId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{shopName}}\",\n  \"location\": \"{{shopLocation}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}"] } } },
+        { "name": "DELETE /api/v1/sales/shops/{{shopId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));" ] } } ], "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}"] } } }
+      ]
+    },
+    {
+      "name": "Clerk",
+      "description": "Clerk inventory, POS and orders.",
+      "item": [
+        { "name": "GET /api/v1/sales/shops/{{shopId}}/inventory", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/inventory", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","inventory"] } } },
+        { "name": "PUT /api/v1/sales/shops/{{shopId}}/inventory", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"items\": [ { \"itemId\": \"{{itemId}}\", \"delta\": {{inventoryDelta}} } ]\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/inventory", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","inventory"] } } },
+        { "name": "POST /api/v1/sales/shops/{{shopId}}/pos-transactions", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.transactionId)) { pm.environment.set('transactionId', d.id || d.transactionId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"items\": [ { \"itemId\": \"{{itemId}}\", \"quantity\": {{posQuantity}}, \"unitPrice\": {{posUnitPrice}} } ],\n  \"paymentMethod\": \"card\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/pos-transactions", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","pos-transactions"] } } },
+        { "name": "GET /api/v1/sales/shops/{{shopId}}/transactions", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/transactions", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","transactions"] } } },
+        { "name": "POST /api/v1/sales/shops/{{shopId}}/purchase-orders", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.orderId)) { pm.environment.set('orderId', d.id || d.orderId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"items\": [ { \"itemId\": \"{{itemId}}\", \"quantity\": {{purchaseOrderQuantity}} } ],\n  \"notes\": \"{{purchaseOrderNotes}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/purchase-orders", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","purchase-orders"] } } },
+        { "name": "GET /api/v1/sales/shops/{{shopId}}/orders", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/shops/{{shopId}}/orders", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","shops","{{shopId}}","orders"] } } }
+      ]
+    },
+    {
+      "name": "Patron",
+      "description": "Customer reviews and feedback.",
+      "item": [
+        { "name": "POST /api/v1/sales/reviews", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.reviewId)) { pm.environment.set('reviewId', d.id || d.reviewId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"shopId\": \"{{shopId}}\",\n  \"rating\": 5,\n  \"comment\": \"{{reviewComment}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/reviews", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","reviews"] } } },
+        { "name": "PUT /api/v1/sales/reviews/{{reviewId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"rating\": 4,\n  \"comment\": \"{{reviewComment}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/reviews/{{reviewId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","reviews","{{reviewId}}"] } } },
+        { "name": "POST /api/v1/sales/feedback", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"shopId\": \"{{shopId}}\",\n  \"rating\": 4,\n  \"comment\": \"{{reviewComment}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/feedback", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","feedback"] } } }
+      ]
+    },
+    {
+      "name": "Orders (Global)",
+      "description": "Global order endpoints.",
+      "item": [
+        { "name": "GET /api/v1/sales/orders", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/orders", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","orders"] } } },
+        { "name": "GET /api/v1/sales/orders/{{orderId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/sales/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","orders","{{orderId}}"] } } },
+        { "name": "POST /api/v1/sales/orders", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.orderId)) { pm.environment.set('orderId', d.id || d.orderId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"shopId\": \"{{shopId}}\",\n  \"items\": [ { \"itemId\": \"{{itemId}}\", \"quantity\": 5 } ]\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/orders", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","orders"] } } },
+        { "name": "PUT /api/v1/sales/orders/{{orderId}}/status", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"{{orderStatus}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/sales/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","orders","{{orderId}}","status"] } } },
+        { "name": "DELETE /api/v1/sales/orders/{{orderId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));" ] } } ], "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/v1/sales/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","sales","orders","{{orderId}}"] } } }
+      ]
+    }
+  ]
+}
+
+

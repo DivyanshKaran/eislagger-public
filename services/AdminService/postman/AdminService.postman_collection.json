@@ -1,0 +1,581 @@
+{
+  "info": {
+    "_postman_id": "c5c0a8a8-7b8b-4b33-b5a6-6e8f5a0b1b01",
+    "name": "EisLagger - Admin Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Comprehensive Postman collection for EisLagger Admin Service endpoints."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "authToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{authToken}}", "type": "string" }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Ensure Authorization header is set if authToken is provided",
+          "if (pm.variables.get('authToken')) {",
+          "  pm.request.headers.add({ key: 'Authorization', value: 'Bearer ' + pm.variables.get('authToken') });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Basic service health checks.",
+      "item": [
+        {
+          "name": "GET /",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Responds with body', () => pm.response.to.be.withBody);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "User management for admins and executives.",
+      "item": [
+        {
+          "name": "GET /api/v1/admin/users",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('JSON body', () => pm.response.to.be.json);"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users?page=1&pageSize=20&role=&status=&q=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "role", "value": "" },
+                { "key": "status", "value": "" },
+                { "key": "q", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/users/analytics",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users", "analytics"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/admin/users/{{userId}}/role",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Executive\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}/role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users", "{{userId}}", "role"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/admin/users/{{userId}}/status",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users", "{{userId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/admin/users/{{userId}}",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));"
+            ] } }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users", "{{userId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/users/machines",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/machines",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "users", "machines"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compliance",
+      "item": [
+        {
+          "name": "GET /api/v1/admin/compliance/report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/compliance/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "compliance", "report"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "description": "System health, metrics and logs.",
+      "item": [
+        {
+          "name": "GET /api/v1/admin/system/health",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/system/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "system", "health"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/system/metrics",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/system/metrics?from=&to=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "system", "metrics"],
+              "query": [
+                { "key": "from", "value": "" },
+                { "key": "to", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/system/logs",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/system/logs?level=&from=&to=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "system", "logs"],
+              "query": [
+                { "key": "level", "value": "" },
+                { "key": "from", "value": "" },
+                { "key": "to", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/admin/system/logs/clear",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/system/logs/clear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "system", "logs", "clear"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "description": "Audit logs and advanced search.",
+      "item": [
+        {
+          "name": "GET /api/v1/admin/audit-logs",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/audit-logs?page=1&pageSize=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "audit-logs"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/admin/audit-logs/search",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"\",\n  \"filters\": {\n    \"level\": [],\n    \"from\": \"\",\n    \"to\": \"\"\n  },\n  \"page\": 1,\n  \"pageSize\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/audit-logs/search",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "audit-logs", "search"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Config",
+      "description": "System configuration and themes.",
+      "item": [
+        {
+          "name": "GET /api/v1/admin/config",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "config"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/admin/config",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"theme\": \"default\",\n  \"maintenanceMode\": false,\n  \"settings\": {\n    \"key\": \"value\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "config"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/config/themes",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config/themes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "config", "themes"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/admin/config/themes",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Theme\",\n  \"config\": {\n    \"primaryColor\": \"#0099ff\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config/themes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "config", "themes"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/admin/config/themes/{{themeId}}",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Theme\",\n  \"config\": {\n    \"primaryColor\": \"#3366ff\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config/themes/{{themeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "config", "themes", "{{themeId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/admin/config/maintenance",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"2025-01-01T00:00:00.000Z\",\n  \"end\": \"2025-01-01T02:00:00.000Z\",\n  \"message\": \"Planned maintenance window\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config/maintenance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "config", "maintenance"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Broadcasts",
+      "description": "System-wide announcements.",
+      "item": [
+        {
+          "name": "POST /api/v1/admin/broadcasts",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"System Notice\",\n  \"message\": \"Scheduled downtime at midnight.\",\n  \"severity\": \"info\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/broadcasts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "broadcasts"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/admin/broadcasts",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/broadcasts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "broadcasts"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/admin/broadcasts/{{broadcastId}}/status",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"sent\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/broadcasts/{{broadcastId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "broadcasts", "{{broadcastId}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Global",
+      "description": "Global search and utilities.",
+      "item": [
+        {
+          "name": "GET /api/v1/admin/search",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/search?q=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "search"],
+              "query": [ { "key": "q", "value": "" } ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/admin/upload",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"example.json\",\n  \"content\": \"{\\\"key\\\":\\\"value\\\"}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "upload"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "description": "Security events lifecycle.",
+      "item": [
+        {
+          "name": "PUT /api/v1/admin/security/events/{{eventId}}",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"notes\": \"Issue mitigated.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/security/events/{{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "security", "events", "{{eventId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
+

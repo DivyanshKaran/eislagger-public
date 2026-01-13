@@ -1,0 +1,115 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-1234567890ab",
+    "name": "EisLagger - Inventory Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Comprehensive Postman collection for Inventory Service: factories, stock, flavors, invoices, suppliers."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3003" },
+    { "key": "authToken", "value": "" }
+  ],
+  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{authToken}}", "type": "string" } ] },
+  "event": [
+    { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+      "if (pm.variables.get('authToken')) {",
+      "  pm.request.headers.add({ key: 'Authorization', value: 'Bearer ' + pm.variables.get('authToken') });",
+      "}"
+    ] } }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Service health and info.",
+      "item": [
+        { "name": "GET /", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] } } },
+        { "name": "GET /api/v1/inventory/health", "description": "API health endpoint.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/health", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","health"] } } }
+      ]
+    },
+    {
+      "name": "Factories",
+      "description": "Factories and analytics.",
+      "item": [
+        { "name": "GET /api/v1/inventory/factories", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/factories", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","factories"] } } },
+        { "name": "GET /api/v1/inventory/factories/{{factoryId}}", "description": "Get factory details.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/factories/{{factoryId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","factories","{{factoryId}}"] } } },
+        { "name": "PUT /api/v1/inventory/factories/{{factoryId}}/budget", "description": "Update factory budget (Executive).", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"budget\": {{factoryBudget}}\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/factories/{{factoryId}}/budget", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","factories","{{factoryId}}","budget"] } } },
+        { "name": "GET /api/v1/inventory/factories/{{factoryId}}/analytics", "description": "Factory production analytics.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/factories/{{factoryId}}/analytics", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","factories","{{factoryId}}","analytics"] } } }
+      ]
+    },
+    {
+      "name": "Stock",
+      "description": "Factory stock items.",
+      "item": [
+        { "name": "POST /api/v1/inventory/factories/{{factoryId}}/stock-items", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "try { const d = pm.response.json(); if (d && (d.id || d.itemId)) { pm.environment.set('itemId', d.id || d.itemId); } } catch(e) {}"
+        ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{itemName}}\",\n  \"sku\": \"{{itemSku}}\",\n  \"quantity\": {{itemQuantity}},\n  \"unit\": \"{{itemUnit}}\",\n  \"cost\": {{itemCost}}\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/factories/{{factoryId}}/stock-items", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","factories","{{factoryId}}","stock-items"] } } },
+        { "name": "GET /api/v1/inventory/factories/{{factoryId}}/stock-items", "description": "List stock items in a factory.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/factories/{{factoryId}}/stock-items", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","factories","{{factoryId}}","stock-items"] } } },
+        { "name": "PUT /api/v1/inventory/stock-items/{{itemId}}", "description": "Update a stock item.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"quantity\": {{itemQuantity}},\n  \"cost\": {{itemCost}}\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/stock-items/{{itemId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","stock-items","{{itemId}}"] } } },
+        { "name": "DELETE /api/v1/inventory/stock-items/{{itemId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));"
+        ] } } ], "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/v1/inventory/stock-items/{{itemId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","stock-items","{{itemId}}"] } } },
+        { "name": "POST /api/v1/inventory/stock-items/{{itemId}}/expiry", "description": "Set expiry notification for a stock item.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+          "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+        ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"expiryDate\": \"{{itemExpiry}}\",\n  \"notifyBeforeDays\": {{notifyBeforeDays}}\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/stock-items/{{itemId}}/expiry", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","stock-items","{{itemId}}","expiry"] } } }
+      ]
+    },
+    {
+      "name": "Flavors",
+      "description": "Flavor catalog.",
+      "item": [
+        { "name": "GET /api/v1/inventory/flavors", "description": "List all flavors.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/flavors", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","flavors"] } } },
+        { "name": "POST /api/v1/inventory/flavors", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.flavorId)) { pm.environment.set('flavorId', d.id || d.flavorId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{flavorName}}\",\n  \"description\": \"{{flavorDescription}}\",\n  \"attributes\": {\n    \"category\": \"{{flavorCategory}}\"\n  }\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/flavors", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","flavors"] } } },
+        { "name": "GET /api/v1/inventory/flavors/{{flavorId}}", "description": "Get a flavor by id.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/flavors/{{flavorId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","flavors","{{flavorId}}"] } } },
+        { "name": "PUT /api/v1/inventory/flavors/{{flavorId}}", "description": "Update a flavor.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"description\": \"{{flavorDescription}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/flavors/{{flavorId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","flavors","{{flavorId}}"] } } },
+        { "name": "DELETE /api/v1/inventory/flavors/{{flavorId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));" ] } } ], "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/v1/inventory/flavors/{{flavorId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","flavors","{{flavorId}}"] } } }
+      ]
+    },
+    {
+      "name": "Invoices",
+      "description": "Invoice creation and management.",
+      "item": [
+        { "name": "POST /api/v1/inventory/invoices", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.invoiceId)) { pm.environment.set('invoiceId', d.id || d.invoiceId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"factoryId\": \"{{factoryId}}\",\n  \"items\": [\n    { \"itemId\": \"{{itemId}}\", \"quantity\": {{itemQuantity}}, \"unitPrice\": {{itemCost}} }\n  ],\n  \"notes\": \"{{invoiceNotes}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/invoices", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","invoices"] } } },
+        { "name": "GET /api/v1/inventory/invoices/{{invoiceId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/invoices/{{invoiceId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","invoices","{{invoiceId}}"] } } },
+        { "name": "PUT /api/v1/inventory/invoices/{{invoiceId}}/status", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"{{invoiceStatus}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/invoices/{{invoiceId}}/status", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","invoices","{{invoiceId}}","status"] } } },
+        { "name": "GET /api/v1/inventory/invoices", "description": "List invoices.", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/invoices", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","invoices"] } } }
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "description": "Suppliers management.",
+      "item": [
+        { "name": "GET /api/v1/inventory/suppliers", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/inventory/suppliers", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","suppliers"] } } },
+        { "name": "POST /api/v1/inventory/suppliers", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));", "try { const d = pm.response.json(); if (d && (d.id || d.supplierId)) { pm.environment.set('supplierId', d.id || d.supplierId); } } catch(e) {}" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{supplierName}}\",\n  \"email\": \"{{supplierEmail}}\",\n  \"phone\": \"{{supplierPhone}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/suppliers", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","suppliers"] } } },
+        { "name": "PUT /api/v1/inventory/suppliers/{{supplierId}}", "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));" ] } } ], "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{supplierEmail}}\",\n  \"phone\": \"{{supplierPhone}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/inventory/suppliers/{{supplierId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","inventory","suppliers","{{supplierId}}"] } } }
+      ]
+    }
+  ]
+}
+
+

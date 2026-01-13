@@ -1,0 +1,220 @@
+{
+  "info": {
+    "_postman_id": "0f2a6bde-8d8e-44a5-a4c5-4a4e3f5f1c01",
+    "name": "EisLagger - Analytics Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Comprehensive Postman collection for EisLagger Analytics Service endpoints."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3006" },
+    { "key": "authToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{authToken}}", "type": "string" }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.variables.get('authToken')) {",
+          "  pm.request.headers.add({ key: 'Authorization', value: 'Bearer ' + pm.variables.get('authToken') });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Basic service health checks.",
+      "item": [
+        {
+          "name": "GET /",
+          "description": "Service health check.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Responds with body', () => pm.response.to.be.withBody);"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Role dashboards, KPIs and real-time data.",
+      "item": [
+        {
+          "name": "GET /api/v1/analytics/dashboard/{{role}}",
+          "description": "Role-based dashboard summary.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/dashboard/{{role}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","analytics","dashboard", "{{role}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/analytics/dashboard/kpis",
+          "description": "Key performance indicators.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/dashboard/kpis",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","analytics","dashboard","kpis"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/analytics/dashboard/real-time",
+          "description": "Real-time metrics stream snapshot.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/dashboard/real-time",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","analytics","dashboard","real-time"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "description": "Sales analytics endpoints.",
+      "item": [
+        {"name": "GET /api/v1/analytics/sales","description": "Sales summary for a time range.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/sales?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","sales"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}},
+        {"name": "GET /api/v1/analytics/sales/trends","description": "Sales trends over time.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/sales/trends?granularity={{granularity}}&from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","sales","trends"],"query": [{"key":"granularity","value":"{{granularity}}"},{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}},
+        {"name": "GET /api/v1/analytics/sales/products","description": "Top products by sales.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/sales/products?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","sales","products"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}}
+      ]
+    },
+    {
+      "name": "Revenue",
+      "description": "Revenue aggregates and trends.",
+      "item": [
+        {"name": "GET /api/v1/analytics/revenue","description": "Revenue summary for a time range.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/revenue?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","revenue"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}}
+      ]
+    },
+    {
+      "name": "Inventory",
+      "description": "Inventory analytics including turnover and waste.",
+      "item": [
+        {"name": "GET /api/v1/analytics/inventory","description": "Inventory summary for a time range.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/inventory?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","inventory"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}},
+        {"name": "GET /api/v1/analytics/inventory/turnover","description": "Inventory turnover KPIs.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/inventory/turnover?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","inventory","turnover"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}},
+        {"name": "GET /api/v1/analytics/inventory/waste","description": "Inventory waste KPIs.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/inventory/waste?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","inventory","waste"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}}
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "description": "Supplier analytics.",
+      "item": [
+        {"name": "GET /api/v1/analytics/suppliers","description": "Supplier performance summary.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/suppliers","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","suppliers"]}}}
+      ]
+    },
+    {
+      "name": "Locations",
+      "description": "Location analytics, maps and heatmaps.",
+      "item": [
+        {"name": "GET /api/v1/analytics/locations","description": "Location metrics by time range.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/locations?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","locations"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}},
+        {"name": "GET /api/v1/analytics/locations/map","description": "Map data for visible bounds.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/locations/map?bounds={{bounds}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","locations","map"],"query": [{"key":"bounds","value":"{{bounds}}"}]}}},
+        {"name": "GET /api/v1/analytics/locations/heatmap","description": "Heatmap tiles for time range.","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));","pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"]}}],"request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/locations/heatmap?from={{from}}&to={{to}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","locations","heatmap"],"query": [{"key":"from","value":"{{from}}"},{"key":"to","value":"{{to}}"}]}}}
+      ]
+    },
+    {
+      "name": "Reports",
+      "description": "Report generation, retrieval and schedules.",
+      "item": [
+        {
+          "name": "POST /api/v1/analytics/reports/generate",
+          "description": "Generate a new report.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": {"mode":"raw","raw":"{\n  \"type\": \"{{reportType}}\",\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"filters\": {}\n}"},
+            "url": {"raw": "{{baseUrl}}/api/v1/analytics/reports/generate","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","reports","generate"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/analytics/reports/{{reportId}}",
+          "description": "Get a generated report by id.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{baseUrl}}/api/v1/analytics/reports/{{reportId}}","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","reports", "{{reportId}}"]}
+          }
+        },
+        {
+          "name": "POST /api/v1/analytics/reports/schedule",
+          "description": "Create or update a scheduled report.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": {"mode":"raw","raw":"{\n  \"type\": \"{{reportType}}\",\n  \"cron\": \"{{cron}}\",\n  \"params\": {\n    \"from\": \"{{from}}\",\n    \"to\": \"{{to}}\"\n  }\n}"},
+            "url": {"raw": "{{baseUrl}}/api/v1/analytics/reports/schedule","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","reports","schedule"]}
+          }
+        },
+        {
+          "name": "GET /api/v1/analytics/reports/scheduled",
+          "description": "List scheduled reports.",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ] } }
+          ],
+          "request": {"method": "GET","url": {"raw": "{{baseUrl}}/api/v1/analytics/reports/scheduled","host": ["{{baseUrl}}"],"path": ["api","v1","analytics","reports","scheduled"]}}
+        }
+      ]
+    }
+  ]
+}
+
+

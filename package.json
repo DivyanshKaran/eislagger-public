@@ -1,0 +1,37 @@
+{
+  "name": "ice-cream-management-system",
+  "version": "1.0.0",
+  "description": "Microservices-based ice cream shop management system",
+  "private": true,
+  "scripts": {
+    "dev:all": "concurrently \"npm run dev:auth\" \"npm run dev:admin\" \"npm run dev:inventory\" \"npm run dev:sales\" \"npm run dev:communications\" \"npm run dev:analytics\" \"npm run dev:frontend\"",
+    "dev:auth": "cd services/AuthService && npm run dev",
+    "dev:admin": "cd services/AdminService && npm run dev",
+    "dev:inventory": "cd services/InventoryService && npm run dev",
+    "dev:sales": "cd services/SalesService && npm run dev",
+    "dev:communications": "cd services/CommunicationsService && npm run dev",
+    "dev:analytics": "cd services/AnalyticsService && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:all": "npm run build:services && npm run build:frontend",
+    "build:services": "cd services/AuthService && npm run build && cd ../AdminService && npm run build && cd ../InventoryService && npm run build && cd ../SalesService && npm run build && cd ../CommunicationsService && npm run build && cd ../AnalyticsService && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "test": "npm run test:services && npm run test:frontend",
+    "test:services": "cd services/AuthService && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "lint": "npm run lint:services && npm run lint:frontend",
+    "lint:services": "cd services/AuthService && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "type-check": "npm run type-check:services && npm run type-check:frontend",
+    "type-check:services": "cd services/AuthService && npm run type-check",
+    "type-check:frontend": "cd frontend && npm run type-check"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "prettier": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

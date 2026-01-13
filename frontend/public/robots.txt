@@ -1,0 +1,26 @@
+# robots.txt for EisLager Pro
+# Allow all search engines to crawl the site
+
+User-agent: *
+Allow: /
+
+# Disallow private/admin routes
+Disallow: /auth/
+Disallow: /executive/
+Disallow: /manufacturer/
+Disallow: /clerk/
+Disallow: /patron/dashboard
+Disallow: /patron/orders
+Disallow: /patron/favorites
+Disallow: /patron/reviews
+Disallow: /patron/email
+Disallow: /api/
+Disallow: /test/
+Disallow: /test-fallback/
+
+# Allow public browse page
+Allow: /patron/browse
+
+# Sitemap location
+Sitemap: https://eislagger.com/sitemap.xml
+

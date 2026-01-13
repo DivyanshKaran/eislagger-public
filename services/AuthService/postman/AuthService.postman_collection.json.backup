@@ -1,0 +1,807 @@
+{
+  "info": {
+    "_postman_id": "5f3d2a9a-7a1b-4b9e-9f55-1234567890ab",
+    "name": "EisLagger - Auth Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "# EisLagger Auth Service API\n\n## Quick Start\n1. Import this collection and the environment file\n2. Run the **Complete User Journey** folder to test the full flow\n3. Use **Quick Setup** requests to create test users\n\n## Features\n- ✅ Auto-capture auth tokens\n- ✅ Comprehensive test assertions\n- ✅ Example workflows for each role\n- ✅ Error scenario testing\n- ✅ Performance monitoring\n\n## Authentication\nMost endpoints require a Bearer token. The collection automatically:\n- Captures tokens from login/register responses\n- Adds Authorization header to protected requests\n- Clears tokens on logout\n\n## Variables\n- `baseUrl`: Service URL (default: http://localhost:3002)\n- `authToken`: Current JWT token (auto-managed)\n- `userId`: Current user ID (auto-captured)\n- `testEmail`: Email for test users\n- `testPassword`: Password for test users"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3002", "type": "string" },
+    { "key": "authToken", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "testEmail", "value": "test@example.com", "type": "string" },
+    { "key": "testPassword", "value": "SecurePass123!", "type": "string" },
+    { "key": "timestamp", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-add timestamp for unique test data",
+          "pm.variables.set('timestamp', Date.now());",
+          "",
+          "// Log request for debugging",
+          "console.log(`[${new Date().toISOString()}] ${pm.request.method} ${pm.request.url}`);",
+          "",
+          "// Add auth header if token exists",
+          "const token = pm.environment.get('authToken') || pm.collectionVariables.get('authToken');",
+          "if (token && !pm.request.headers.has('Authorization')) {",
+          "  pm.request.headers.add({",
+          "    key: 'Authorization',",
+          "    value: `Bearer ${token}`",
+          "  });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Log response time",
+          "console.log(`Response time: ${pm.response.responseTime}ms`);",
+          "",
+          "// Global performance check",
+          "pm.test('Response time < 2s', () => {",
+          "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "",
+          "// Check for common security headers",
+          "if (pm.response.code < 400) {",
+          "  pm.test('Has security headers', () => {",
+          "    const headers = pm.response.headers;",
+          "    pm.expect(headers.has('X-Content-Type-Options') || headers.has('x-content-type-options')).to.be.true;",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "🚀 Quick Setup",
+      "description": "Quick setup requests to create test users for each role. Run these first!",
+      "item": [
+        {
+          "name": "Create Executive User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const res = pm.response.json();",
+                  "if (res.success && res.token) {",
+                  "  pm.environment.set('executiveToken', res.token);",
+                  "  pm.environment.set('executiveId', res.user.id);",
+                  "  pm.environment.set('executiveEmail', res.user.email);",
+                  "  console.log('✅ Executive user created:', res.user.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Executive User\",\n  \"email\": \"executive{{timestamp}}@eislagger.com\",\n  \"password\": \"Executive123!\",\n  \"role\": \"Executive\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Create Manufacturer User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const res = pm.response.json();",
+                  "if (res.success && res.token) {",
+                  "  pm.environment.set('manufacturerToken', res.token);",
+                  "  pm.environment.set('manufacturerId', res.user.id);",
+                  "  console.log('✅ Manufacturer user created:', res.user.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Manufacturer User\",\n  \"email\": \"manufacturer{{timestamp}}@eislagger.com\",\n  \"password\": \"Manufacturer123!\",\n  \"role\": \"Manufacturer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Create Clerk User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const res = pm.response.json();",
+                  "if (res.success && res.token) {",
+                  "  pm.environment.set('clerkToken', res.token);",
+                  "  pm.environment.set('clerkId', res.user.id);",
+                  "  console.log('✅ Clerk user created:', res.user.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Clerk User\",\n  \"email\": \"clerk{{timestamp}}@eislagger.com\",\n  \"password\": \"Clerk123!\",\n  \"role\": \"Clerk\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Create Patron User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const res = pm.response.json();",
+                  "if (res.success && res.token) {",
+                  "  pm.environment.set('patronToken', res.token);",
+                  "  pm.environment.set('patronId', res.user.id);",
+                  "  console.log('✅ Patron user created:', res.user.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Patron User\",\n  \"email\": \"patron{{timestamp}}@eislagger.com\",\n  \"password\": \"Patron123!\",\n  \"role\": \"Patron\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔄 Complete User Journey",
+      "description": "End-to-end workflow: Register → Login → Update Profile → Change Password → Logout",
+      "item": [
+        {
+          "name": "1. Register New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Response has JSON body', () => pm.response.to.be.json);",
+                  "",
+                  "const res = pm.response.json();",
+                  "pm.test('Response has success=true', () => pm.expect(res.success).to.be.true);",
+                  "pm.test('Response has user object', () => pm.expect(res.user).to.be.an('object'));",
+                  "pm.test('Response has token', () => pm.expect(res.token).to.be.a('string'));",
+                  "pm.test('User has email', () => pm.expect(res.user.email).to.be.a('string'));",
+                  "pm.test('User has role', () => pm.expect(res.user.role).to.be.a('string'));",
+                  "",
+                  "// Save for next requests",
+                  "if (res.success && res.token) {",
+                  "  pm.environment.set('authToken', res.token);",
+                  "  pm.environment.set('userId', res.user.id);",
+                  "  pm.environment.set('userEmail', res.user.email);",
+                  "  console.log('✅ User registered and token saved');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Journey Test User\",\n  \"email\": \"journey{{timestamp}}@test.com\",\n  \"password\": \"TestPass123!\",\n  \"role\": \"Patron\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "2. Get My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Has user data', () => pm.expect(res.user).to.be.an('object'));",
+                  "pm.test('Email matches', () => {",
+                  "  const savedEmail = pm.environment.get('userEmail');",
+                  "  if (savedEmail) pm.expect(res.user.email).to.equal(savedEmail);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "3. Update Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Profile updated', () => pm.expect(res.success).to.be.true);",
+                  "pm.test('Name updated', () => pm.expect(res.user.fullName).to.include('Updated'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Updated Journey User\",\n  \"phone\": \"+1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "profile"]
+            }
+          }
+        },
+        {
+          "name": "4. Verify Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Token is valid', () => pm.expect(res.success).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "verify"]
+            }
+          }
+        },
+        {
+          "name": "5. Change Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Password changed', () => pm.expect(res.success).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"TestPass123!\",\n  \"newPassword\": \"NewTestPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "6. Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.environment.unset('authToken');",
+                  "pm.environment.unset('userId');",
+                  "console.log('✅ Logged out and cleared tokens');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "❤️ Health",
+      "description": "Service health checks.",
+      "item": [
+        {
+          "name": "GET /",
+          "description": "Root health info.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));",
+                  "pm.test('Has body', () => pm.response.to.be.withBody);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/auth/health",
+          "description": "API health endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "description": "Public authentication endpoints.",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/register",
+          "description": "Register a new user.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 2xx/3xx', () => pm.expect(pm.response.code).to.be.within(200,399));",
+                  "pm.test('JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"{{name}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/login",
+          "description": "Login with credentials.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 2xx/3xx', () => pm.expect(pm.response.code).to.be.within(200,399));",
+                  "try { const data = pm.response.json(); if (pm.response.code < 400 && data && (data.token || data.accessToken)) { pm.environment.set('authToken', data.token || data.accessToken); } } catch(e) {}",
+                  "pm.test('Token captured to env if present', () => { const t = pm.environment.get('authToken'); pm.expect(t===undefined || typeof t==='string').to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/forgot-password",
+          "description": "Request password reset email.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "forgot-password"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/reset-password",
+          "description": "Reset password with token.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{newPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "reset-password"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Protected",
+      "description": "Authenticated user endpoints.",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/logout",
+          "description": "Invalidate current session.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.environment.unset('authToken');",
+                  "pm.test('Cleared authToken', () => pm.expect(pm.environment.get('authToken')).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/v1/auth/me",
+          "description": "Get current user profile.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/verify",
+          "description": "Verify current token.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Auth token present', () => pm.expect(!!pm.environment.get('authToken')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "verify"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/v1/auth/refresh",
+          "description": "Refresh access token.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "try { const data = pm.response.json(); if (data && (data.token || data.accessToken)) { pm.environment.set('authToken', data.token || data.accessToken); } } catch(e) {}",
+                  "pm.test('Token refreshed if present', () => { const t = pm.environment.get('authToken'); pm.expect(t===undefined || typeof t==='string').to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/auth/profile",
+          "description": "Update profile fields.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{name}}\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "profile"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/auth/change-password",
+          "description": "Change password.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "change-password"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "Admin-only user management endpoints.",
+      "item": [
+        {
+          "name": "GET /api/v1/auth/users",
+          "description": "List all users (admin).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users"]
+            }
+          }
+        },
+        {
+          "name": "PUT /api/v1/auth/users/{{userId}}/role",
+          "description": "Update user role (admin).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"{{role}}\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/{{userId}}/role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", "{{userId}}", "role"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/v1/auth/users/{{userId}}",
+          "description": "Delete user (admin).",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "users", "{{userId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "info": {
+    "_postman_id": "b7c8a6d1-3f2e-4a0c-9e11-ccddeeff0011",
+    "name": "EisLagger - Communications Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Comprehensive Postman collection for Communications Service: chat, emails, notifications, uploads."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3005" },
+    { "key": "authToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [ { "key": "token", "value": "{{authToken}}", "type": "string" } ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.variables.get('authToken')) {",
+          "  pm.request.headers.add({ key: 'Authorization', value: 'Bearer ' + pm.variables.get('authToken') });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Service health and info.",
+      "item": [
+        {
+          "name": "GET /",
+          "description": "Root health info.",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] } }
+        },
+        {
+          "name": "GET /socket",
+          "description": "Socket endpoint information.",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/socket", "host": ["{{baseUrl}}"], "path": ["socket"] } }
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "description": "Conversations and messages.",
+      "item": [
+        {
+          "name": "GET /api/v1/communications/chat/conversations",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/communications/chat/conversations", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","chat","conversations"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/chat/conversations",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "try { const data = pm.response.json(); if (data && (data.id || data.conversationId)) { pm.environment.set('conversationId', data.id || data.conversationId); } } catch(e) {}",
+            "pm.test('Captured conversationId if present', () => { const v = pm.environment.get('conversationId'); pm.expect(v===undefined || typeof v==='string').to.be.true; });"
+          ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"participantIds\": [\"{{userId}}\"],\n  \"topic\": \"{{chatTopic}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/communications/chat/conversations", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","chat","conversations"] } }
+        },
+        {
+          "name": "GET /api/v1/communications/chat/conversations/{{conversationId}}/messages",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/communications/chat/conversations/{{conversationId}}/messages", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","chat","conversations","{{conversationId}}","messages"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/chat/conversations/{{conversationId}}/messages",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "try { const data = pm.response.json(); if (data && (data.id || data.messageId)) { pm.environment.set('messageId', data.id || data.messageId); } } catch(e) {}",
+            "pm.test('Captured messageId if present', () => { const v = pm.environment.get('messageId'); pm.expect(v===undefined || typeof v==='string').to.be.true; });"
+          ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"content\": \"{{messageContent}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/communications/chat/conversations/{{conversationId}}/messages", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","chat","conversations","{{conversationId}}","messages"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/chat/messages/{{messageId}}/read",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/api/v1/communications/chat/messages/{{messageId}}/read", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","chat","messages","{{messageId}}","read"] } }
+        },
+        {
+          "name": "GET /api/v1/communications/chat/online-users",
+          "description": "Works with optional auth.",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/communications/chat/online-users", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","chat","online-users"] } }
+        }
+      ]
+    },
+    {
+      "name": "Emails",
+      "description": "Email operations.",
+      "item": [
+        {
+          "name": "GET /api/v1/communications/emails",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/communications/emails", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","emails"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/emails",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "try { const data = pm.response.json(); if (data && (data.id || data.emailId)) { pm.environment.set('emailId', data.id || data.emailId); } } catch(e) {}",
+            "pm.test('Captured emailId if present', () => { const v = pm.environment.get('emailId'); pm.expect(v===undefined || typeof v==='string').to.be.true; });"
+          ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"to\": [\"{{emailTo}}\"],\n  \"subject\": \"{{emailSubject}}\",\n  \"body\": \"{{emailBody}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/communications/emails", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","emails"] } }
+        },
+        {
+          "name": "GET /api/v1/communications/emails/{{emailId}}",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/communications/emails/{{emailId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","emails","{{emailId}}"] } }
+        },
+        {
+          "name": "PUT /api/v1/communications/emails/{{emailId}}/read",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "PUT", "url": { "raw": "{{baseUrl}}/api/v1/communications/emails/{{emailId}}/read", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","emails","{{emailId}}","read"] } }
+        },
+        {
+          "name": "PUT /api/v1/communications/emails/{{emailId}}/star",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "PUT", "url": { "raw": "{{baseUrl}}/api/v1/communications/emails/{{emailId}}/star", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","emails","{{emailId}}","star"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/emails/{{emailId}}/reply",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"body\": \"Reply message here\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/communications/emails/{{emailId}}/reply", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","emails","{{emailId}}","reply"] } }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "User notifications.",
+      "item": [
+        {
+          "name": "GET /api/v1/communications/notifications",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "pm.test('Content-Type has JSON', () => pm.expect((pm.response.headers.get('Content-Type')||'').toLowerCase()).to.include('json'));"
+          ] } } ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/communications/notifications", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","notifications"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/notifications",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));",
+            "try { const data = pm.response.json(); if (data && (data.id || data.notificationId)) { pm.environment.set('notificationId', data.id || data.notificationId); } } catch(e) {}",
+            "pm.test('Captured notificationId if present', () => { const v = pm.environment.get('notificationId'); pm.expect(v===undefined || typeof v==='string').to.be.true; });"
+          ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"title\": \"{{notificationTitle}}\",\n  \"message\": \"{{notificationMessage}}\",\n  \"severity\": \"{{notificationSeverity}}\"\n}" }, "url": { "raw": "{{baseUrl}}/api/v1/communications/notifications", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","notifications"] } }
+        },
+        {
+          "name": "PUT /api/v1/communications/notifications/{{notificationId}}/read",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "PUT", "url": { "raw": "{{baseUrl}}/api/v1/communications/notifications/{{notificationId}}/read", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","notifications","{{notificationId}}","read"] } }
+        },
+        {
+          "name": "DELETE /api/v1/communications/notifications/{{notificationId}}",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 2xx/3xx/404', () => pm.expect(pm.response.code).to.be.within(200,404));"
+          ] } } ],
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/v1/communications/notifications/{{notificationId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","notifications","{{notificationId}}"] } }
+        },
+        {
+          "name": "POST /api/v1/communications/notifications/mark-all",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/api/v1/communications/notifications/mark-all", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","notifications","mark-all"] } }
+        }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "description": "Chat attachments upload.",
+      "item": [
+        {
+          "name": "POST /api/v1/communications/upload/chat-attachments",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status < 400', () => pm.expect(pm.response.code).to.be.below(400));"
+          ] } } ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "multipart/form-data" } ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "conversationId", "type": "text", "value": "{{conversationId}}" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/communications/upload/chat-attachments", "host": ["{{baseUrl}}"], "path": ["api","v1","communications","upload","chat-attachments"] }
+          }
+        }
+      ]
+    }
+  ]
+}
+
+

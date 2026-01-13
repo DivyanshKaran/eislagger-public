@@ -1,0 +1,651 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+@import "../styles/animations.css";
+@import "../styles/common-styles.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* EisLager Pro Yellow-Blue-Orange Theme - CSS Variables */
+:root {
+  /* Light Mode Colors */
+  --bg: #fefce8;
+  --card: #fff7ed;
+  --text: #1e293b;
+  --primary: #f97316;
+  --secondary: #3b82f6;
+  --accent: #eab308;
+  --muted: #94a3b8;
+  --highlight: #8b5cf6;
+
+  /* Semantic Colors */
+  --background: 60 100% 97%;
+  --foreground: 222 84% 5%;
+  --card: 30 100% 98%;
+  --card-foreground: 222 84% 5%;
+  --popover: 30 100% 98%;
+  --popover-foreground: 222 84% 5%;
+  --primary: 25 95% 53%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 217 91% 60%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 215 16% 56%;
+  --muted-foreground: 215 25% 27%;
+  --accent: 48 96% 53%;
+  --accent-foreground: 222 84% 5%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 215 16% 56%;
+  --input: 215 16% 56%;
+  --ring: 25 95% 53%;
+
+  /* Chart Colors */
+  --chart-1: 25 95% 53%;
+  --chart-2: 217 91% 60%;
+  --chart-3: 48 96% 53%;
+  --chart-4: 262 83% 58%;
+  --chart-5: 215 16% 56%;
+
+  /* Radius */
+  --radius: 0.75rem;
+}
+
+/* Dark Mode Colors */
+.dark {
+  --bg: #1e293b;
+  --card: #334155;
+  --text: #f8fafc;
+  --primary: #fb923c;
+  --secondary: #60a5fa;
+  --accent: #fbbf24;
+  --muted: #64748b;
+  --highlight: #a78bfa;
+
+  /* Semantic Colors - Dark */
+  --background: 222 84% 5%;
+  --foreground: 0 0% 98%;
+  --card: 222 84% 8%;
+  --card-foreground: 0 0% 98%;
+  --popover: 222 84% 8%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 25 95% 53%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 217 91% 60%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 215 16% 56%;
+  --muted-foreground: 215 25% 27%;
+  --accent: 48 96% 53%;
+  --accent-foreground: 222 84% 5%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 215 16% 56%;
+  --input: 215 16% 56%;
+  --ring: 25 95% 53%;
+
+  /* Chart Colors - Dark */
+  --chart-1: 25 95% 53%;
+  --chart-2: 217 91% 60%;
+  --chart-3: 48 96% 53%;
+  --chart-4: 262 83% 58%;
+  --chart-5: 215 16% 56%;
+}
+
+/* Base Styles */
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground font-sans;
+  font-feature-settings:
+    "rlig" 1,
+    "calt" 1;
+}
+
+/* Custom Scrollbar - Base Styles */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.5);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 0.7);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Landing Page Scrollbar - Orange Theme */
+body:not([data-route]) ::-webkit-scrollbar-thumb,
+[data-route="landing"] ::-webkit-scrollbar-thumb,
+[data-route="landing"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #f97316, #3b82f6);
+  background-clip: content-box;
+}
+
+body:not([data-route]) ::-webkit-scrollbar-thumb:hover,
+[data-route="landing"] ::-webkit-scrollbar-thumb:hover,
+[data-route="landing"] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #ea580c, #2563eb);
+  background-clip: content-box;
+}
+
+/* Clerk Route Scrollbar - Pink Theme */
+[data-route="clerk"] ::-webkit-scrollbar-track,
+[data-route="clerk"] *::-webkit-scrollbar-track {
+  background: rgba(236, 72, 153, 0.15) !important;
+}
+
+[data-route="clerk"] ::-webkit-scrollbar-thumb,
+[data-route="clerk"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6) !important;
+  background-clip: content-box !important;
+}
+
+[data-route="clerk"] ::-webkit-scrollbar-thumb:hover,
+[data-route="clerk"] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #db2777, #7c3aed) !important;
+  background-clip: content-box !important;
+}
+
+/* Executive Route Scrollbar - Indigo/Purple/Violet Theme */
+[data-route="executive"] ::-webkit-scrollbar-track,
+[data-route="executive"] *::-webkit-scrollbar-track {
+  background: rgba(99, 102, 241, 0.15) !important;
+}
+
+[data-route="executive"] ::-webkit-scrollbar-thumb,
+[data-route="executive"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #7c3aed) !important;
+  background-clip: content-box !important;
+}
+
+[data-route="executive"] ::-webkit-scrollbar-thumb:hover,
+[data-route="executive"] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed, #6d28d9) !important;
+  background-clip: content-box !important;
+}
+
+/* Manufacturer Route Scrollbar - Blue Theme */
+[data-route="manufacturer"] ::-webkit-scrollbar-track,
+[data-route="manufacturer"] *::-webkit-scrollbar-track {
+  background: rgba(59, 130, 246, 0.15) !important;
+}
+
+[data-route="manufacturer"] ::-webkit-scrollbar-thumb,
+[data-route="manufacturer"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #3b82f6, #06b6d4) !important;
+  background-clip: content-box !important;
+}
+
+[data-route="manufacturer"] ::-webkit-scrollbar-thumb:hover,
+[data-route="manufacturer"] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #2563eb, #0891b2) !important;
+  background-clip: content-box !important;
+}
+
+/* Patron Route Scrollbar - Rose/Pink Theme */
+[data-route="patron"] ::-webkit-scrollbar-track,
+[data-route="patron"] *::-webkit-scrollbar-track {
+  background: rgba(244, 63, 94, 0.15) !important;
+}
+
+[data-route="patron"] ::-webkit-scrollbar-thumb,
+[data-route="patron"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #f43f5e, #ec4899) !important;
+  background-clip: content-box !important;
+}
+
+[data-route="patron"] ::-webkit-scrollbar-thumb:hover,
+[data-route="patron"] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #e11d48, #db2777) !important;
+  background-clip: content-box !important;
+}
+
+/* Auth Pages Scrollbar - Executive Theme */
+[data-route="auth"] ::-webkit-scrollbar-track {
+  background: rgba(99, 102, 241, 0.1);
+}
+
+[data-route="auth"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #7c3aed);
+  background-clip: content-box;
+}
+
+[data-route="auth"] ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed, #6d28d9);
+  background-clip: content-box;
+}
+
+/* Dark Mode Scrollbar Adjustments */
+.dark ::-webkit-scrollbar-track,
+.dark *::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dark [data-route="clerk"] ::-webkit-scrollbar-track,
+.dark [data-route="clerk"] *::-webkit-scrollbar-track {
+  background: rgba(236, 72, 153, 0.2);
+}
+
+.dark [data-route="executive"] ::-webkit-scrollbar-track,
+.dark [data-route="executive"] *::-webkit-scrollbar-track {
+  background: rgba(99, 102, 241, 0.2);
+}
+
+.dark [data-route="manufacturer"] ::-webkit-scrollbar-track,
+.dark [data-route="manufacturer"] *::-webkit-scrollbar-track {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.dark [data-route="patron"] ::-webkit-scrollbar-track,
+.dark [data-route="patron"] *::-webkit-scrollbar-track {
+  background: rgba(244, 63, 94, 0.2);
+}
+
+.dark [data-route="auth"] ::-webkit-scrollbar-track,
+.dark [data-route="auth"] *::-webkit-scrollbar-track {
+  background: rgba(99, 102, 241, 0.2);
+}
+
+/* Firefox Scrollbar Support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.5) rgba(0, 0, 0, 0.05);
+}
+
+/* Landing Page Firefox Scrollbar */
+body:not([data-route]) *,
+[data-route="landing"],
+[data-route="landing"] * {
+  scrollbar-width: thin;
+  scrollbar-color: #f97316 rgba(249, 115, 22, 0.1);
+}
+
+[data-route="clerk"],
+[data-route="clerk"] * {
+  scrollbar-width: thin;
+  scrollbar-color: #ec4899 rgba(236, 72, 153, 0.15);
+}
+
+[data-route="executive"],
+[data-route="executive"] * {
+  scrollbar-width: thin;
+  scrollbar-color: #6366f1 rgba(99, 102, 241, 0.15);
+}
+
+[data-route="manufacturer"],
+[data-route="manufacturer"] * {
+  scrollbar-width: thin;
+  scrollbar-color: #3b82f6 rgba(59, 130, 246, 0.15);
+}
+
+[data-route="patron"],
+[data-route="patron"] * {
+  scrollbar-width: thin;
+  scrollbar-color: #f43f5e rgba(244, 63, 94, 0.15);
+}
+
+[data-route="auth"],
+[data-route="auth"] * {
+  scrollbar-width: thin;
+  scrollbar-color: #6366f1 rgba(99, 102, 241, 0.15);
+}
+
+.dark * {
+  scrollbar-color: #f97316 rgba(255, 255, 255, 0.05);
+}
+
+.dark [data-route="clerk"],
+.dark [data-route="clerk"] * {
+  scrollbar-color: #ec4899 rgba(236, 72, 153, 0.2);
+}
+
+.dark [data-route="executive"],
+.dark [data-route="executive"] * {
+  scrollbar-color: #6366f1 rgba(99, 102, 241, 0.2);
+}
+
+.dark [data-route="manufacturer"],
+.dark [data-route="manufacturer"] * {
+  scrollbar-color: #3b82f6 rgba(59, 130, 246, 0.2);
+}
+
+.dark [data-route="patron"],
+.dark [data-route="patron"] * {
+  scrollbar-color: #f43f5e rgba(244, 63, 94, 0.2);
+}
+
+.dark [data-route="auth"],
+.dark [data-route="auth"] * {
+  scrollbar-color: #6366f1 rgba(99, 102, 241, 0.2);
+}
+
+/* Focus Styles */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
+}
+
+/* Glass Effect */
+.glass {
+  @apply bg-white/10 backdrop-blur-md border border-white/20;
+}
+
+.glass-dark {
+  @apply bg-black/10 backdrop-blur-md border border-white/10;
+}
+
+/* Gradient Backgrounds */
+.gradient-primary {
+  background: linear-gradient(135deg, #f97316 0%, #3b82f6 100%);
+}
+
+.gradient-secondary {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, #eab308 0%, #f97316 100%);
+}
+
+/* Animation Classes */
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 2s infinite;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.6s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.6s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.5s ease-out;
+}
+
+/* Custom Keyframes */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bounce-subtle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Utility Classes */
+.text-gradient {
+  @apply bg-gradient-to-r from-orange-500 to-blue-600 bg-clip-text text-transparent;
+}
+
+.border-gradient {
+  border-image: linear-gradient(135deg, #f97316, #3b82f6) 1;
+}
+
+/* Component Styles */
+.btn-primary {
+  @apply bg-primary text-primary-foreground hover:bg-primary/90 focus-ring transition-colors;
+}
+
+.btn-secondary {
+  @apply bg-secondary text-secondary-foreground hover:bg-secondary/90 focus-ring transition-colors;
+}
+
+.btn-accent {
+  @apply bg-accent text-accent-foreground hover:bg-accent/90 focus-ring transition-colors;
+}
+
+.card-modern {
+  @apply bg-card border border-border/50 rounded-xl shadow-soft hover:shadow-medium transition-shadow;
+}
+
+.input-modern {
+  @apply bg-background border border-input rounded-lg px-3 py-2 focus-ring transition-colors;
+}
+
+[data-radix-popper-content-wrapper] {
+  z-index: 50 !important;
+}
+
+.radix-dropdown-content,
+[data-radix-popper-content-wrapper] > div {
+  background: var(--card, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 32px 0 rgba(0, 0, 0, 0.08);
+  padding: 0.5rem 0;
+  min-width: 14rem;
+}
+
+/* EisLager Pro Dropdown Menu Style */
+.eis-dropdown {
+  @apply rounded-xl border border-orange-100 dark:border-zinc-800 shadow-glow bg-white/90 dark:bg-[#1a151b]/90 backdrop-blur-md p-2 min-w-[180px] animate-fade-in;
+  box-shadow:
+    0 8px 32px 0 rgba(249, 115, 22, 0.15),
+    0 1.5px 6px 0 rgba(59, 130, 246, 0.08);
+  transition:
+    box-shadow 0.2s,
+    background 0.2s;
+}
+@media (max-width: 640px) {
+  .eis-dropdown {
+    min-width: 140px;
+    padding: 0.5rem;
+  }
+}
+
+.orange-dropdown {
+  background: #ffedd5;
+  border: 1.5px solid #fdba74;
+  box-shadow:
+    0 8px 32px 0 rgba(253, 186, 116, 0.15),
+    0 1.5px 8px 0 rgba(251, 146, 60, 0.1);
+  border-radius: 18px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #7c2d12;
+}
+
+.orange-dropdown .dropdown-menu-item {
+  transition: background 0.18s;
+}
+
+.orange-dropdown .dropdown-menu-item:hover,
+.orange-dropdown .dropdown-menu-item:focus {
+  background: #fdba74;
+  color: #c2410c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .orange-dropdown {
+    background: #7c2d12;
+    border: 1.5px solid #fdba74;
+    color: #ffedd5;
+  }
+  .orange-dropdown .dropdown-menu-item:hover,
+  .orange-dropdown .dropdown-menu-item:focus {
+    background: #c2410c;
+    color: #ffedd5;
+  }
+}
+
+.glassy-dropdown {
+  background: #ffb86c;
+  border: 1.5px solid #fdba74;
+  box-shadow:
+    0 8px 32px 0 rgba(253, 186, 116, 0.1),
+    0 1.5px 8px 0 rgba(251, 146, 60, 0.08);
+  border-radius: 18px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #7c2d12;
+}
+
+.glassy-dropdown .dropdown-menu-item {
+  transition: background 0.18s;
+}
+
+.glassy-dropdown .dropdown-menu-item:hover,
+.glassy-dropdown .dropdown-menu-item:focus {
+  background: #fdba74;
+  color: #c2410c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .glassy-dropdown {
+    background: #7c2d12;
+    border: 1.5px solid #fdba74;
+    color: #ffedd5;
+  }
+  .glassy-dropdown .dropdown-menu-item:hover,
+  .glassy-dropdown .dropdown-menu-item:focus {
+    background: #c2410c;
+    color: #ffedd5;
+  }
+}
